@@ -2,32 +2,37 @@
 
 namespace App\Http\Controllers\Api;
 
-// 1. WAJIB: Hubungkan ke BaseController yang baru dibuat
-use App\Http\Controllers\Api\BaseController; 
-use App\Http\Requests\StoreItemRequest;
-use App\Http\Requests\UpdateItemRequest;
-use App\Services\ItemService;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Item;
 use Illuminate\Http\JsonResponse;
 use Exception;
 
-// 2. WAJIB: Ubah extend dari Controller menjadi BaseController
 class ItemController extends BaseController
 {
-    protected ItemService $svc;
+    protected $svc;
 
     // Inject ItemService tetap dipertahankan
-    public function __construct(ItemService $svc)
+    public function __construct(\App\Services\ItemService $svc)
     {
         $this->svc = $svc;
     }
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        // Menggunakan $this->success(data, message)
-        return $this->success($this->svc->all(), 'Berhasil menarik semua data Item');
+        // Mengambil query dasar item beserta data relasi kategorinya
+        $query = Item::with('category');
+
+        // Cek jika parameter category_id dikirimkan di URL Postman dan tidak kosong
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        // Mengembalikan response sukses bawaan BaseController proyekmu
+        return $this->success($query->get(), 'Berhasil menarik semua data Item');
     }
 
-    public function store(StoreItemRequest $req): JsonResponse
+    public function store(Request $req): JsonResponse
     {
         $item = $this->svc->create($req->validated());
         // Menggunakan $this->success(data, message, HTTP_STATUS_CODE)
@@ -45,7 +50,7 @@ class ItemController extends BaseController
         }
     }
 
-    public function update(UpdateItemRequest $req, $id): JsonResponse
+    public function update(\App\Http\Requests\UpdateItemRequest $req, $id): JsonResponse
     {
         try {
             $item = $this->svc->update($id, $req->validated());
