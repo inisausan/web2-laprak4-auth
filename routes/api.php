@@ -13,7 +13,7 @@ Route::prefix('v1')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
 
     // Rute Terproteksi Token (Sekarang menjadi api/v1/categories dan api/v1/items)
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
 
         // CRUD Categories
         Route::apiResource('categories', CategoryController::class)->except(['destroy']);
@@ -24,3 +24,5 @@ Route::prefix('v1')->group(function () {
         Route::delete('items/{item}', [ItemController::class, 'destroy'])->middleware('role:admin');
     });
 });
+
+
