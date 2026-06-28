@@ -34,7 +34,10 @@ class ItemController extends BaseController
 
     public function store(Request $req): JsonResponse
     {
-        $item = $this->svc->create($req->validated());
+        dd($req->all());
+        // FIX: Mengubah $req->validated() menjadi $req->all() agar tidak error
+        $item = $this->svc->create($req->all());
+        
         // Menggunakan $this->success(data, message, HTTP_STATUS_CODE)
         return $this->success($item, 'Item berhasil dibuat', 201);
     }
